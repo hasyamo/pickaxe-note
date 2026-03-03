@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>つるはし帖</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== 入力画面 ===== -->
+  <section class="screen active" id="screenInput">
+    <header class="header">
+      <h1 class="app-title">つるはし帖</h1>
+    </header>
+
+    <main class="main-content">
+      <!-- 記事URL -->
+      <div class="section">
+        <label class="label">記事URL <span class="required">必須</span></label>
+        <input type="url" class="input-field" id="inputUrl" placeholder="https://note.com/...">
+      </div>
+
+      <!-- ソース -->
+      <div class="section">
+        <label class="label">ソース</label>
+        <input type="text" class="input-field" id="inputSource" placeholder="メンバーシップ名・著者名" maxlength="50">
+      </div>
+
+      <!-- 売り物の核 -->
+      <div class="section">
+        <label class="label">売り物の核 <span class="required">必須</span> <span class="char-count" id="coreCount">0/40</span></label>
+        <input type="text" class="input-field" id="inputCore" placeholder="この記事が売っているものを一言で">
+      </div>
+
+      <!-- 無料との差分 -->
+      <div class="section">
+        <label class="label">無料との差分</label>
+        <textarea class="input-field" id="inputDiff" rows="3" placeholder="有料だからこそ得られた情報・視点"></textarea>
+      </div>
+
+      <!-- 自分ならどう使う？ -->
+      <div class="section">
+        <label class="label">自分ならどう使う？ <span class="required">必須</span></label>
+        <textarea class="input-field" id="inputUsage" rows="3" placeholder="具体的アクションレベルで書く"></textarea>
+      </div>
+
+      <!-- ROI -->
+      <div class="section">
+        <label class="label">理解度 <span class="required">必須</span></label>
+        <div class="roi-selector" id="roiUnderstanding">
+          <button class="roi-btn" data-value="1">1</button>
+          <button class="roi-btn" data-value="2">2</button>
+          <button class="roi-btn" data-value="3">3</button>
+          <button class="roi-btn" data-value="4">4</button>
+          <button class="roi-btn" data-value="5">5</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <label class="label">転用可能性 <span class="required">必須</span></label>
+        <div class="roi-selector" id="roiTransferability">
+          <button class="roi-btn" data-value="1">1</button>
+          <button class="roi-btn" data-value="2">2</button>
+          <button class="roi-btn" data-value="3">3</button>
+          <button class="roi-btn" data-value="4">4</button>
+          <button class="roi-btn" data-value="5">5</button>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-container">
+        <button class="primary-btn" id="btnSaveAndCopy">保存してコピー</button>
+        <button class="secondary-btn" id="btnCopyOnly">コピーのみ</button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===== ログ一覧画面 ===== -->
+  <section class="screen" id="screenLogs">
+    <header class="header">
+      <h1 class="app-title">ログ一覧 <span class="log-count" id="logCount">(0件)</span></h1>
+      <button class="menu-btn" id="menuBtn">&#8942;</button>
+    </header>
+
+    <!-- メニュー -->
+    <div class="dropdown-menu" id="dropdownMenu">
+      <button class="menu-item" id="menuExport">JSONエクスポート</button>
+      <button class="menu-item" id="menuImport">JSONインポート</button>
+      <button class="menu-item danger" id="menuDeleteAll">全データ削除</button>
+    </div>
+    <input type="file" id="importFileInput" accept=".json" style="display:none">
+
+    <main class="main-content">
+      <!-- フィルター -->
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">全て</button>
+        <button class="filter-btn" data-filter="this-month">今月</button>
+        <button class="filter-btn" data-filter="last-month">先月</button>
+      </div>
+
+      <!-- ログリスト -->
+      <div id="logList" class="log-list"></div>
+    </main>
+  </section>
+
+  <!-- ===== 月次レポート画面 ===== -->
+  <section class="screen" id="screenReport">
+    <header class="header">
+      <h1 class="app-title">月次レポート</h1>
+    </header>
+
+    <main class="main-content">
+      <!-- 月選択 -->
+      <div class="month-nav">
+        <button class="month-nav-btn" id="prevMonth">&#9664;</button>
+        <span class="month-label" id="monthLabel">2026年3月</span>
+        <button class="month-nav-btn" id="nextMonth">&#9654;</button>
+      </div>
+
+      <!-- サマリー -->
+      <div class="report-card" id="reportSummary">
+        <h2 class="report-heading">サマリー</h2>
+        <div class="report-stats" id="reportStats"></div>
+      </div>
+
+      <!-- ギャップ分析 -->
+      <div class="report-card" id="reportGap">
+        <h2 class="report-heading">ギャップ分析</h2>
+        <div id="gapAnalysis"></div>
+      </div>
+
+      <!-- 転用可能性が高い記事 -->
+      <div class="report-card" id="reportHighTransfer">
+        <h2 class="report-heading">転用可能性が高い記事（4以上）</h2>
+        <div id="highTransferList"></div>
+      </div>
+
+      <!-- 継続判断 -->
+      <div class="report-card" id="reportCost">
+        <h2 class="report-heading">継続判断</h2>
+        <div class="cost-input-row">
+          <label class="label">今月の投資額（円）</label>
+          <input type="number" class="input-field cost-input" id="investmentInput" placeholder="500" value="500">
+        </div>
+        <div id="costAnalysis"></div>
+      </div>
+
+      <!-- ボタン -->
+      <div class="btn-container">
+        <button class="primary-btn" id="btnReportCopy">Markdownコピー</button>
+        <button class="secondary-btn" id="btnReportDownload">.mdダウンロード</button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===== トースト ===== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== 確認ダイアログ ===== -->
+  <div class="dialog-overlay" id="dialogOverlay">
+    <div class="dialog">
+      <p class="dialog-message" id="dialogMessage"></p>
+      <div class="dialog-buttons">
+        <button class="secondary-btn dialog-cancel" id="dialogCancel">キャンセル</button>
+        <button class="primary-btn dialog-confirm" id="dialogConfirm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== フッタータブ ===== -->
+  <nav class="footer-tabs">
+    <button class="tab-btn active" data-screen="screenInput">入力</button>
+    <button class="tab-btn" data-screen="screenLogs">ログ</button>
+    <button class="tab-btn" data-screen="screenReport">レポート</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
